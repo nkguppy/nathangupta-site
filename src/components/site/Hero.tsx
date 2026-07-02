@@ -9,7 +9,6 @@ import { useSplitReveal } from '@/hooks/useSplitReveal'
 import { MagneticButton } from '@/components/primitives/MagneticButton'
 import { HeroSocials } from '@/components/site/HeroSocials'
 import { HeroGraphic } from '@/components/site/HeroGraphic'
-import { HeroBrainMobile } from '@/components/site/HeroBrainMobile'
 import { HeroParticles } from '@/components/site/HeroParticles'
 import { HeroLab } from '@/components/site/HeroLab'
 import { cn } from '@/lib/utils'
@@ -106,9 +105,10 @@ export function Hero() {
             content + brain (first child + no z-index → painted underneath). */}
         {showParticles && <HeroParticles className="pointer-events-none absolute inset-0 h-full w-full" />}
 
-        {/* Mobile brain backdrop (<lg only) — masked, dialled-down PialBrain
-            behind the headline; desktop path is untouched. See HeroBrainMobile. */}
-        <HeroBrainMobile />
+        {/* Mobile brain backdrop REMOVED for now (Nathan 2026-07-02: a static
+            brain sitting in the background <lg doesn't feel premium). Mobile
+            ships text-only until we design a mobile treatment worth having.
+            HeroBrainMobile.tsx is kept intact for that future work. */}
 
         {/* Content (left) sits above the brain field */}
         <div ref={contentRef} className="section relative z-10 w-full">
