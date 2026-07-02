@@ -75,6 +75,11 @@ const h1 = (text: string) =>
   `<h1 style="font-size:1.7rem;margin:0 0 .25rem;font-weight:600">${esc(text)}</h1>`
 const sub = (text: string) => `<p style="color:#9A9CA3;margin:0 0 1.25rem">${esc(text)}</p>`
 
+const fmtDate = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(iso),
+  )
+
 function postNoscript(post: Post): string {
   const blocks = post.body
     .map((b) => {
@@ -85,7 +90,7 @@ function postNoscript(post: Post): string {
     })
     .join('\n        ')
   return `${h1(post.title)}
-        ${sub(`${post.kind === 'essay' ? 'Essay' : 'Note'} · ${post.topic} · ${post.date} · by Nathan Gupta, Cognitive Neuroscientist at AWA`)}
+        ${sub(`${post.kind === 'essay' ? 'Essay' : 'Note'} · ${post.topic} · ${fmtDate(post.date)} · by Nathan Gupta, Cognitive Neuroscientist at AWA`)}
         ${p(post.dek)}
         ${blocks}`
 }
@@ -135,6 +140,18 @@ const routes: Route[] = [
 /* ───────────────────────── transforms ───────────────────────── */
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
+
+// Idempotency guard (fail-loud, like every rewrite): running prerender over an
+// already-prerendered dist would stamp a second, homepage canonical onto every
+// route and duplicate article/JSON-LD inserts. Demand a fresh vite build.
+if (
+  template.includes('rel="canonical"') ||
+  template.includes('post-jsonld') ||
+  template.includes('property="article:')
+)
+  throw new Error(
+    'prerender: dist/index.html is already prerendered — run a fresh `vite build` first (`npm run build` does both).',
+  )
 
 function renderRoute(route: Route): string {
   let html = template

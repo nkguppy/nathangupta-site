@@ -125,11 +125,29 @@ function wrap(title, fs, maxW) {
   return lines
 }
 
-// Stepwise ladder: largest size that fits ≤3 lines with no overflow.
+// A single-word last line ("you", "mind") reads as a typographic accident on a
+// card. Pull the previous line's last word down to keep it company — but only
+// when the rebalanced pair still fits the measure.
+function fixWidow(lines, fs, maxW) {
+  if (lines.length < 2) return lines
+  const last = lines[lines.length - 1].trim()
+  if (last.split(/\s+/).length !== 1) return lines
+  const prev = lines[lines.length - 2].trim().split(/\s+/)
+  if (prev.length < 2) return lines
+  const pulled = prev.pop()
+  const newLast = `${pulled} ${last}`
+  if (estWidth(newLast, fs) > maxW) return lines
+  return [...lines.slice(0, -2), prev.join(' '), newLast]
+}
+
+// Stepwise ladder: largest size that fits ≤3 lines with no overflow and no
+// single-word widow on the last line.
 function layoutTitle(title, maxW = 660) {
   for (const fs of [84, 76, 68, 60, 54]) {
-    const lines = wrap(title, fs, maxW)
-    if (lines.length <= 3 && !lines.some((l) => estWidth(l, fs) > maxW)) return { fs, lines }
+    const lines = fixWidow(wrap(title, fs, maxW), fs, maxW)
+    const widow = lines.length > 1 && lines[lines.length - 1].trim().split(/\s+/).length === 1
+    if (lines.length <= 3 && !widow && !lines.some((l) => estWidth(l, fs) > maxW))
+      return { fs, lines }
   }
   console.warn(`⚠ title needed truncation at 54px: "${title}"`)
   return { fs: 54, lines: wrap(title, 54, maxW).slice(0, 3) }

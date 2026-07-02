@@ -6,15 +6,21 @@
     <meta name="color-scheme" content="light dark" />
 
     <!-- TEMP (2026-06-15): keep the half-built site out of search results while
-         content below the hero is placeholder. At public launch REMOVE this meta
-         line AND, in public/_headers, ONLY the trailing `/*` X-Robots-Tag stanza —
-         the cache rules above it must remain. Then rebuild + push. See handoff.md. -->
+         content below the hero is placeholder. At public launch DELETE THIS WHOLE
+         BLOCK — this comment AND the robots meta on the next line — plus, in
+         public/_headers, ONLY the trailing `/*` X-Robots-Tag stanza (the cache
+         rules above it must remain). Then rebuild + push. See handoff.md.
+    -->
     <meta name="robots" content="noindex, nofollow" />
+    <!-- END TEMP noindex block -->
+
 
     <title>Nathan Gupta · Cognitive Neuroscientist at AWA</title>
+    <!-- Single source of truth for this line: seo.defaultDescription in
+         src/data/site.ts — keep the three description tags here identical to it. -->
     <meta
       name="description"
-      content="Nathan Gupta is a Cognitive Neuroscientist at AWA, bringing the science of the brain to how people, teams and workplaces perform at their best — and writing on the mind in the modern world."
+      content="Nathan Gupta is a Cognitive Neuroscientist at AWA, bringing the science of the brain to how people and organisations perform — across the individual, the team, and the workplace."
     />
     <meta name="theme-color" content="#FAFAFB" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)" />
@@ -28,7 +34,7 @@
     <meta property="og:title" content="Nathan Gupta · Cognitive Neuroscientist at AWA" />
     <meta
       property="og:description"
-      content="Bringing the science of the brain to how people, teams and workplaces perform — and writing on the mind in the modern world."
+      content="Nathan Gupta is a Cognitive Neuroscientist at AWA, bringing the science of the brain to how people and organisations perform — across the individual, the team, and the workplace."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://nathangupta.com/" />
@@ -40,7 +46,7 @@
     <meta name="twitter:title" content="Nathan Gupta · Cognitive Neuroscientist at AWA" />
     <meta
       name="twitter:description"
-      content="Bringing the science of the brain to how people, teams and workplaces perform — and writing on the mind in the modern world."
+      content="Nathan Gupta is a Cognitive Neuroscientist at AWA, bringing the science of the brain to how people and organisations perform — across the individual, the team, and the workplace."
     />
     <meta name="twitter:image" content="https://nathangupta.com/og.png" />
 

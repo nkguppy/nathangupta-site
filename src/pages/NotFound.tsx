@@ -3,7 +3,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { MagneticButton } from '@/components/primitives/MagneticButton'
 
 export function NotFound() {
-  usePageMeta({ title: 'Page not found' })
+  usePageMeta({ title: 'Page not found', noindex: true })
   return (
     <section className="section flex min-h-[78svh] flex-col items-center justify-center py-32 text-center">
       <p className="eyebrow mb-5">404</p>

@@ -25,7 +25,9 @@ const M = {
   opacity: 0.55, // wrapper opacity over the graphite background
   spin: 0.65, // × the locked desktop spin (slower reads calmer at this size)
   fps: 30, // redraw cap — phones don't need 120Hz particles
-  mountDelayMs: 900, // idle-defer budget before the chunk is fetched
+  // idle-defer budget before the chunk is fetched. Sized past the ~1.5s text
+  // entrance so PialBrain's init long-task can never land mid-choreography.
+  mountDelayMs: 1600,
 }
 
 const PialBrain = lazy(() => import('@/components/site/PialBrain'))
@@ -46,13 +48,28 @@ export function HeroBrainMobile() {
   const reduced = useReducedMotion()
   // Mount gate (load-bearing): on ≥lg the wrapper's lg:hidden alone would still
   // fetch the lazy chunk — returning null here is what keeps desktop clean.
-  const [eligible] = useState(() => {
+  const [eligible, setEligible] = useState(() => {
     if (typeof window === 'undefined') return false
     if (!window.matchMedia('(max-width: 1023.98px)').matches) return false
     type ConnNav = Navigator & { connection?: { saveData?: boolean } }
     if ((navigator as ConnNav).connection?.saveData) return false
     return !readParams().off
   })
+
+  // Upward-only reactivity: a desktop window resized (or an iPad rotated)
+  // across the lg boundary would otherwise show NO brain until reload. Never
+  // un-mounts on the way out — lg:hidden + the paused IO already cover that.
+  useEffect(() => {
+    if (eligible) return
+    const mq = window.matchMedia('(max-width: 1023.98px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      type ConnNav = Navigator & { connection?: { saveData?: boolean } }
+      if (e.matches && !(navigator as ConnNav).connection?.saveData && !readParams().off)
+        setEligible(true)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [eligible])
   const [params] = useState(readParams)
   const [mount, setMount] = useState(false)
   const [ready, setReady] = useState(false)

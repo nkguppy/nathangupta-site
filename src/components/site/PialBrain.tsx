@@ -79,8 +79,25 @@ export default function PialBrain({
 
     const P = decodePial()
     const S = fibonacciSphere(PIAL_N)
-    const E = LINES ? buildFoldEdges(P) : { a: new Int32Array(0), b: new Int32Array(0) }
-    const EN = E.a.length
+    // Fold edges are the most expensive part of init (6000-pt spatial-hash
+    // neighbour search) and are invisible until the morph passes ~0.5 (~0.85s
+    // in), so build them off the mount path — the hero text entrance wins the
+    // main thread. Reduced motion draws single static frames, so it builds
+    // synchronously (there is no later frame to pick the edges up).
+    let E: { a: Int32Array; b: Int32Array } = { a: new Int32Array(0), b: new Int32Array(0) }
+    let EN = 0
+    let edgeIdle = 0
+    let edgeTimer = 0
+    const buildEdges = () => {
+      E = buildFoldEdges(P)
+      EN = E.a.length
+    }
+    if (LINES) {
+      if (reduced) buildEdges()
+      else if (typeof window.requestIdleCallback === 'function')
+        edgeIdle = window.requestIdleCallback(buildEdges, { timeout: 1200 })
+      else edgeTimer = window.setTimeout(buildEdges, 300)
+    }
     const drawN = Math.min(density ?? (quality === 'low' ? 3000 : PIAL_N), PIAL_N)
 
     const rad = new Float32Array(PIAL_N)
@@ -225,7 +242,12 @@ export default function PialBrain({
     // reduced motion: draw one still frame, no loop, no pointer, no pausing
     if (reduced) {
       raf = requestAnimationFrame(frame)
-      return () => { cancelAnimationFrame(raf); ro.disconnect() }
+      return () => {
+        cancelAnimationFrame(raf)
+        ro.disconnect()
+        if (edgeIdle) window.cancelIdleCallback(edgeIdle)
+        window.clearTimeout(edgeTimer)
+      }
     }
 
     // animated: cursor interaction + pause off-screen / when hidden
@@ -252,6 +274,8 @@ export default function PialBrain({
         parent.removeEventListener('pointerleave', onLeave)
       }
       io.disconnect(); ro.disconnect()
+      if (edgeIdle) window.cancelIdleCallback(edgeIdle)
+      window.clearTimeout(edgeTimer)
     }
   }, [reduced, quality, density, spinMul, fpsCap, ambient, interactive])
 

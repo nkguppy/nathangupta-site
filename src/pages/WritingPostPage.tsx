@@ -41,7 +41,11 @@ export function WritingPostPage() {
   const post = index >= 0 ? posts[index] : undefined
 
   // Hooks must run unconditionally; pass safe values when the post is missing.
-  usePageMeta({ title: post?.title, description: post?.dek })
+  usePageMeta({
+    title: post?.title,
+    description: post?.dek,
+    article: post ? { publishedTime: post.date } : undefined,
+  })
 
   // Unknown slug → the canonical 404 (which also hides the contact band), so
   // every not-found experience on the site is identical.

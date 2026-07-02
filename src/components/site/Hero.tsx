@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { hero, headlineCandidates } from '@/data/site'
 import { gsap } from '@/lib/gsap'
@@ -21,6 +21,13 @@ export function Hero() {
   const headlineRef = useSplitReveal<HTMLHeadingElement>({ delay: 0.15, stagger: 0.12, duration: 1 })
   const reduced = useReducedMotion()
   const { scrollTo } = useSmoothScroll()
+  // Mount gate for the desktop brain (read-once, like HeroBrainMobile's):
+  // below lg the wrapper is only CSS-hidden, so without this React would still
+  // mount a full hidden PialBrain on phones — eager chunk + decode + a global
+  // pointermove listener, alongside the mobile backdrop.
+  const [isDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
 
   // DEV-only "headline lab": pick a candidate via ?h=N and reload, so each option
   // is seen with its real reveal + glow. Always defaults to index 0 in production.
@@ -178,7 +185,7 @@ export function Hero() {
             layout === 'wide' ? 'lg:right-[-6%] lg:w-[62%]' : 'lg:right-[4%] lg:w-[52%]',
           )}
         >
-          <HeroGraphic />
+          {isDesktop && <HeroGraphic />}
         </div>
 
         {/* Scroll cue */}
