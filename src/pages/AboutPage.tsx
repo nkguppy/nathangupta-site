@@ -1,4 +1,5 @@
-import { about, framework } from '@/data/site'
+import { ArrowUpRight } from 'lucide-react'
+import { about, appearances, framework } from '@/data/site'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { Reveal, RevealGroup } from '@/components/primitives/Reveal'
 import { PortraitTile } from '@/components/site/PortraitTile'
@@ -90,6 +91,50 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* the professional record — talks, reports, programmes. Renders only
+          once `appearances` in site.ts is populated (entries need Nathan). */}
+      {appearances.length > 0 ? (
+        <section className="section pb-16 sm:pb-20">
+          <Reveal>
+            <h2 className="font-display text-[clamp(1.6rem,3vw,2.2rem)] font-semibold tracking-[-0.02em]">
+              On the record
+            </h2>
+          </Reveal>
+          <RevealGroup className="mt-8 divide-y divide-border border-y border-border">
+            {appearances.map((a) => (
+              <div
+                key={`${a.when}-${a.label}`}
+                data-reveal-item
+                className="flex flex-col gap-1.5 py-4 sm:flex-row sm:items-baseline sm:justify-between"
+              >
+                <div className="flex items-baseline gap-4">
+                  <span className="shrink-0 font-mono text-xs uppercase tracking-[0.16em] text-foreground/65">
+                    {a.when}
+                  </span>
+                  {a.href ? (
+                    <a
+                      href={a.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor-hover
+                      className="inline-flex items-center gap-1.5 font-medium text-foreground/90 transition-colors hover:text-primary"
+                    >
+                      {a.label}
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  ) : (
+                    <span className="font-medium text-foreground/90">{a.label}</span>
+                  )}
+                </div>
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-foreground/60 sm:text-right">
+                  {a.venue}
+                </span>
+              </div>
+            ))}
+          </RevealGroup>
+        </section>
+      ) : null}
 
       <section className="section pb-12 sm:pb-16">
         <FrameworkSummary />

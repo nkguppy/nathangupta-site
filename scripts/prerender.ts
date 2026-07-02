@@ -30,7 +30,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { about, posts, postWordCount, seo, workMeta, writingMeta, caseStudies } from '../src/data/site.ts'
+import { about, parseSpans, posts, postWordCount, seo, workMeta, writingMeta, caseStudies } from '../src/data/site.ts'
 import type { Post } from '../src/data/site.ts'
 import { ogAltForTitle, ogImageForPath } from '../src/lib/og.ts'
 
@@ -73,6 +73,18 @@ type Route = {
 // Static-route lastmod: bump when a push changes page copy/structure.
 const STATIC_LASTMOD = '2026-07-01'
 
+/** Essay text → HTML with the markdown-lite spans resolved (links/emphasis). */
+const spanHtml = (text: string) =>
+  parseSpans(text)
+    .map((s) =>
+      s.href
+        ? `<a style="color:#7C84F2" href="${esc(s.href)}">${esc(s.text)}</a>`
+        : s.em
+          ? `<em>${esc(s.text)}</em>`
+          : esc(s.text),
+    )
+    .join('')
+
 const p = (text: string) => `<p style="margin:0 0 1rem">${esc(text)}</p>`
 const h1 = (text: string) =>
   `<h1 style="font-size:1.7rem;margin:0 0 .25rem;font-weight:600">${esc(text)}</h1>`
@@ -83,19 +95,31 @@ const fmtDate = (iso: string) =>
     new Date(iso),
   )
 
+function sourcesHtml(post: Post): string {
+  if (!post.sources || post.sources.length === 0) return ''
+  const items = post.sources
+    .map((s) => `<li style="margin:0 0 .4rem"><a style="color:#7C84F2" href="${esc(s.href)}">${esc(s.label)}</a></li>`)
+    .join('\n          ')
+  return `
+        <h2 style="font-size:1rem;margin:1.5rem 0 .5rem;font-weight:600">Sources &amp; further reading</h2>
+        <ul style="margin:0 0 1rem;padding-left:1.25rem">
+          ${items}
+        </ul>`
+}
+
 function postNoscript(post: Post): string {
   const blocks = post.body
     .map((b) => {
       if (b.kind === 'h2') return `<h2 style="font-size:1.25rem;margin:1.5rem 0 .5rem;font-weight:600">${esc(b.text)}</h2>`
       if (b.kind === 'quote')
-        return `<blockquote style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #7C84F2;color:#C9CAD1">${esc(b.text)}</blockquote>`
-      return p(b.text)
+        return `<blockquote style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #7C84F2;color:#C9CAD1">${spanHtml(b.text)}</blockquote>`
+      return `<p style="margin:0 0 1rem">${spanHtml(b.text)}</p>`
     })
     .join('\n        ')
   return `${h1(post.title)}
         ${sub(`${post.kind === 'essay' ? 'Essay' : 'Note'} · ${post.topic} · ${fmtDate(post.date)} · by Nathan Gupta, Cognitive Neuroscientist at AWA`)}
         ${p(post.dek)}
-        ${blocks}`
+        ${blocks}${sourcesHtml(post)}`
 }
 
 const routes: Route[] = [
@@ -289,16 +313,22 @@ writeFileSync(join(dist, 'sitemap.xml'), sitemap)
 /* RSS — full-content feed from the same posts table. Six essays with no feed
    is the most-noticed omission on a writing-led site; index.html carries the
    matching <link rel="alternate"> into every prerendered page. */
-const postHtml = (post: Post) =>
-  post.body
+const postHtml = (post: Post) => {
+  const body = post.body
     .map((b) =>
       b.kind === 'h2'
         ? `<h2>${esc(b.text)}</h2>`
         : b.kind === 'quote'
-          ? `<blockquote>${esc(b.text)}</blockquote>`
-          : `<p>${esc(b.text)}</p>`,
+          ? `<blockquote>${spanHtml(b.text)}</blockquote>`
+          : `<p>${spanHtml(b.text)}</p>`,
     )
     .join('\n')
+  const sources =
+    post.sources && post.sources.length > 0
+      ? `\n<h2>Sources &amp; further reading</h2>\n<ul>\n${post.sources.map((s) => `<li><a href="${esc(s.href)}">${esc(s.label)}</a></li>`).join('\n')}\n</ul>`
+      : ''
+  return body + sources
+}
 
 const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">

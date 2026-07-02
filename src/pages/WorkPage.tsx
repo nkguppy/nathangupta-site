@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
-import { caseStudies, links, workMeta, type CaseStudy } from '@/data/site'
+import { caseStudies, links, testimonials, workMeta, type CaseStudy } from '@/data/site'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { useSmoothScroll } from '@/components/site/SmoothScroll'
 import { Reveal } from '@/components/primitives/Reveal'
 import { TiltCard } from '@/components/primitives/TiltCard'
 import { PageHeader } from '@/components/primitives/PageHeader'
@@ -61,6 +62,15 @@ function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
             ))}
           </ul>
 
+          {study.outcome ? (
+            <p className="mt-7 text-[0.95rem] leading-relaxed text-foreground/75">
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-primary">
+                What it changed —{' '}
+              </span>
+              {study.outcome}
+            </p>
+          ) : null}
+
           {study.href ? (
             <a
               href={study.href}
@@ -81,6 +91,7 @@ function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
 
 export function WorkPage() {
   usePageMeta({ title: 'Work', description: workMeta.intro })
+  const { scrollTo } = useSmoothScroll()
   return (
     <>
       <PageHeader eyebrow={workMeta.eyebrow} title={workMeta.heading} intro={workMeta.intro} />
@@ -90,6 +101,23 @@ export function WorkPage() {
             <CasePanel key={study.slug} study={study} reverse={i % 2 === 1} />
           ))}
         </div>
+
+        {testimonials.length > 0 ? (
+          <div className="mt-20 grid gap-4 sm:mt-28 sm:grid-cols-2">
+            {testimonials.map((t) => (
+              <Reveal key={t.quote.slice(0, 32)}>
+                <figure className="h-full rounded-[16px] border border-border bg-card/50 p-6">
+                  <blockquote className="font-display text-lg leading-relaxed tracking-[-0.01em] text-foreground/90">
+                    “{t.quote}”
+                  </blockquote>
+                  <figcaption className="mt-4 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-foreground/65">
+                    {t.attribution}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        ) : null}
 
         <Reveal className="mt-20 border-t border-border pt-10 sm:mt-28">
           <p className="text-[0.98rem] leading-relaxed text-foreground/70">
@@ -103,7 +131,16 @@ export function WorkPage() {
             >
               See my full profile on AWA
             </a>
-            , or get in touch to talk through the rest.
+            , or{' '}
+            <button
+              type="button"
+              data-cursor-hover
+              onClick={() => scrollTo('#contact')}
+              className="ulink font-medium text-primary"
+            >
+              get in touch
+            </button>{' '}
+            to talk through the rest.
           </p>
         </Reveal>
       </div>

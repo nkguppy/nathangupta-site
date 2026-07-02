@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { heroSocials, posts, profile, type Block } from '@/data/site'
+import { heroSocials, parseSpans, posts, profile, type Block } from '@/data/site'
 import { formatDate } from '@/lib/format'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { Reveal } from '@/components/primitives/Reveal'
@@ -31,6 +31,32 @@ function FollowStrip() {
   )
 }
 
+/** Inline spans — markdown-lite links and emphasis from site.ts's parser, so
+ *  essay text can cite sources without HTML in the data file. */
+function Spans({ text }: { text: string }) {
+  return (
+    <>
+      {parseSpans(text).map((s, i) =>
+        s.href ? (
+          <a
+            key={i}
+            href={s.href}
+            target={s.href.startsWith('/') ? undefined : '_blank'}
+            rel={s.href.startsWith('/') ? undefined : 'noreferrer'}
+            className="text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary"
+          >
+            {s.text}
+          </a>
+        ) : s.em ? (
+          <em key={i}>{s.text}</em>
+        ) : (
+          <span key={i}>{s.text}</span>
+        ),
+      )}
+    </>
+  )
+}
+
 function BlockView({ block, first }: { block: Block; first: boolean }) {
   if (block.kind === 'h2') {
     return (
@@ -42,7 +68,7 @@ function BlockView({ block, first }: { block: Block; first: boolean }) {
   if (block.kind === 'quote') {
     return (
       <blockquote className="my-10 border-l-2 border-primary/50 pl-6 font-display text-[1.45rem] font-medium leading-snug tracking-[-0.01em] text-foreground/90">
-        {block.text}
+        <Spans text={block.text} />
       </blockquote>
     )
   }
@@ -54,7 +80,7 @@ function BlockView({ block, first }: { block: Block; first: boolean }) {
           : 'mt-6 text-[1.13rem] leading-[1.78] text-foreground/85'
       }
     >
-      {block.text}
+      <Spans text={block.text} />
     </p>
   )
 }
@@ -125,6 +151,28 @@ export function WritingPostPage() {
         ))}
 
         <div className="rule mt-14" />
+
+        {post.sources && post.sources.length > 0 ? (
+          <aside className="mt-8">
+            <h2 className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-foreground/70">
+              Sources &amp; further reading
+            </h2>
+            <ul className="mt-3 space-y-1.5">
+              {post.sources.map((s) => (
+                <li key={s.href} className="text-sm leading-relaxed text-foreground/70">
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ulink text-foreground/80"
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
 
         {/* author card + follow loop — the highest-intent moment on the site
             deserves more than a bare byline */}

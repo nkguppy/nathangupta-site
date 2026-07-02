@@ -167,6 +167,9 @@ export type CaseStudy = {
   /** Client-confidential engagement — teased only, never detailed. */
   confidential?: boolean
   href?: string
+  /** One measured/observable "what it changed" line — STRUCTURE ships now,
+   *  values need Nathan (cohorts, summit, Mawson quotes are the sources). */
+  outcome?: string
 }
 
 export const workMeta = {
@@ -311,6 +314,23 @@ export type PostKind = 'note' | 'essay'
 
 export type Block = { kind: 'p' | 'h2' | 'quote'; text: string }
 
+/** Inline span model for essay text: markdown-lite links [text](url) and
+ *  emphasis *text*. Kept dependency-free so prerender/feed share it. */
+export type Span = { text: string; href?: string; em?: boolean }
+export function parseSpans(text: string): Span[] {
+  const out: Span[] = []
+  const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)|\*([^*]+)\*/g
+  let i = 0
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > i) out.push({ text: text.slice(i, m.index) })
+    if (m[1]) out.push({ text: m[1], href: m[2] })
+    else out.push({ text: m[3], em: true })
+    i = m.index + m[0].length
+  }
+  if (i < text.length) out.push({ text: text.slice(i) })
+  return out
+}
+
 export type Post = {
   slug: string
   title: string
@@ -323,6 +343,9 @@ export type Post = {
   lqip: string
   featured?: boolean
   body: readonly Block[]
+  /** "Sources & further reading" — canonical references behind the piece's
+   *  claims. Populate per essay (needs Nathan's sign-off on the picks). */
+  sources?: readonly { label: string; href: string }[]
 }
 
 export const writingMeta = {
@@ -473,6 +496,23 @@ export const about = {
 } as const
 
 /* ────────────────────────────── Contact ───────────────────────────── */
+
+/* Third-party proof — renders on /work only when populated. NDA-safe
+   attribution style: 'Head of Workplace, global financial services firm'.
+   Candidate sources for Nathan: training cohorts, the Brains at Work Summit,
+   Andrew Mawson (already named in the CWPP copy). */
+export const testimonials: readonly { quote: string; attribution: string }[] = []
+
+/* The professional record — renders on /about only when populated.
+   Candidate entries for Nathan's sign-off (labels/dates/links to confirm):
+   the AI Impact Report, Brains at Work Summit, AWA Institute cohorts, the
+   July 2026 webinar, BPS membership (GMBPsS). */
+export const appearances: readonly {
+  when: string
+  label: string
+  venue: string
+  href?: string
+}[] = []
 
 export const contact = {
   heading: 'Good questions about the mind are always welcome.',

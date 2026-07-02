@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Netlify Forms build-time detection stub. Netlify scans deployed HTML for
+     form definitions; the live form is rendered by React (Contact.tsx) and
+     POSTs urlencoded with form-name=contact, which maps onto this one.
+     The "company" field is a honeypot — real visitors never see it. -->
+<html>
+  <body>
+    <form name="contact" data-netlify="true" netlify-honeypot="company">
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+      <input type="text" name="company" />
+    </form>
+  </body>
+</html>
