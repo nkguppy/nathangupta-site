@@ -32,7 +32,7 @@ export function Footer() {
 
           <nav aria-label="Footer" className="flex flex-col gap-3 text-sm">
             {nav.map((item) => (
-              <Link key={item.to} to={item.to} className="ulink w-fit text-foreground/75">
+              <Link key={item.to} to={item.to} viewTransition className="ulink w-fit text-foreground/75">
                 {item.label}
               </Link>
             ))}

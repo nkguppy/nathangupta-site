@@ -47,7 +47,7 @@ export function CaseCover({
 /** Compact case-study card for the homepage Work teaser; links to /work. */
 export function CaseCard({ study }: { study: CaseStudy }) {
   return (
-    <Link
+    <Link viewTransition
       to="/work"
       data-cursor-hover
       className={cn(

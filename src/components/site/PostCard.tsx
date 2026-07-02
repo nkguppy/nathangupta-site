@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useViewTransitionState } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { type Post } from '@/data/site'
 import { formatDate } from '@/lib/format'
@@ -12,9 +12,15 @@ import { cn } from '@/lib/utils'
  * index and the homepage teaser so both read identically.
  */
 export function PostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
+  const to = `/writing/${post.slug}`
+  // shared-element morph: while THIS card's navigation is transitioning, its
+  // cover carries the same view-transition-name as the post page's hero cover,
+  // so clicking an essay morphs the artwork into the header
+  const transitioning = useViewTransitionState(to)
   return (
     <Link
-      to={`/writing/${post.slug}`}
+      to={to}
+      viewTransition
       data-cursor-hover
       className={cn(
         'group/card flex h-full overflow-hidden rounded-[16px] border border-border bg-card',
@@ -23,7 +29,10 @@ export function PostCard({ post, featured = false }: { post: Post; featured?: bo
         featured ? 'flex-col md:flex-row' : 'flex-col',
       )}
     >
-      <div className={cn('relative shrink-0', featured ? 'md:w-1/2' : '')}>
+      <div
+        className={cn('relative shrink-0', featured ? 'md:w-1/2' : '')}
+        style={{ viewTransitionName: transitioning ? 'post-cover' : undefined }}
+      >
         <LazyImage
           src={post.cover}
           alt=""

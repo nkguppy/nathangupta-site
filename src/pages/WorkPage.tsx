@@ -2,28 +2,32 @@ import { ArrowUpRight } from 'lucide-react'
 import { caseStudies, links, testimonials, workMeta, type CaseStudy } from '@/data/site'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useSmoothScroll } from '@/components/site/SmoothScroll'
-import { Reveal } from '@/components/primitives/Reveal'
+import { Reveal, RevealGroup } from '@/components/primitives/Reveal'
 import { TiltCard } from '@/components/primitives/TiltCard'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { CaseCover } from '@/components/site/CaseCard'
 import { cn } from '@/lib/utils'
 
 function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
+  // RevealGroup instead of one monolithic Reveal: the cover, kicker, title and
+  // body arrive as staggered beats — the same entrance grammar as home.
   return (
-    <Reveal y={32}>
+    <RevealGroup>
       <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-        <TiltCard
-          max={4}
-          className={cn(
-            'group/case relative overflow-hidden rounded-[16px] border border-border shadow-[var(--shadow-lift)]',
-            reverse && 'lg:order-2',
-          )}
-        >
-          <CaseCover study={study} className="aspect-[4/3]" />
-        </TiltCard>
+        <div data-reveal-item className={cn(reverse && 'lg:order-2')}>
+          <TiltCard
+            max={4}
+            className="group/case relative overflow-hidden rounded-[16px] border border-border shadow-[var(--shadow-lift)]"
+          >
+            <CaseCover study={study} className="aspect-[4/3]" />
+          </TiltCard>
+        </div>
 
         <div className={cn(reverse && 'lg:order-1')}>
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-foreground/70">
+          <div
+            data-reveal-item
+            className="flex flex-wrap items-center gap-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-foreground/70"
+          >
             <span className="text-primary">{study.kind}</span>
             <span aria-hidden>·</span>
             <span>{study.period}</span>
@@ -34,15 +38,20 @@ function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
             ) : null}
           </div>
 
-          <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
+          <h2
+            data-reveal-item
+            className="mt-3 font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-[1.1] tracking-[-0.02em]"
+          >
             {study.name}
           </h2>
-          <p className="mt-4 text-[1.05rem] leading-relaxed text-foreground/75">{study.detail}</p>
+          <p data-reveal-item className="mt-4 text-[1.05rem] leading-relaxed text-foreground/75">
+            {study.detail}
+          </p>
 
-          <p className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-foreground/70">
+          <p data-reveal-item className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-foreground/70">
             Role — <span className="text-foreground/80">{study.role}</span>
           </p>
-          <ul className="mt-4 space-y-2.5">
+          <ul data-reveal-item className="mt-4 space-y-2.5">
             {study.contributions.map((c) => (
               <li key={c} className="flex gap-3 text-[0.98rem] leading-relaxed text-foreground/75">
                 <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
@@ -51,7 +60,7 @@ function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
             ))}
           </ul>
 
-          <ul className="mt-6 flex flex-wrap gap-2">
+          <ul data-reveal-item className="mt-6 flex flex-wrap gap-2">
             {study.tags.map((t) => (
               <li
                 key={t}
@@ -85,7 +94,7 @@ function CasePanel({ study, reverse }: { study: CaseStudy; reverse: boolean }) {
           ) : null}
         </div>
       </article>
-    </Reveal>
+    </RevealGroup>
   )
 }
 

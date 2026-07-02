@@ -112,6 +112,7 @@ export function WritingPostPage() {
       <div className="mx-auto max-w-[44rem]">
         <Link
           to="/writing"
+          viewTransition
           data-cursor-hover
           className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-foreground/70 transition-colors hover:text-primary"
         >
@@ -121,7 +122,12 @@ export function WritingPostPage() {
 
         <Reveal className="mt-8">
           <div className="flex flex-wrap items-center gap-3">
-            <Badge className="bg-primary/12 text-primary">{post.topic}</Badge>
+            {/* the topic chip closes the loop: it opens the filtered index */}
+            <Link to={`/writing?topic=${encodeURIComponent(post.topic)}`} viewTransition data-cursor-hover>
+              <Badge className="bg-primary/12 text-primary transition-colors hover:bg-primary/20">
+                {post.topic}
+              </Badge>
+            </Link>
             <span className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-foreground/70">
               {post.kind} · <time dateTime={post.date}>{formatDate(post.date)}</time> ·{' '}
               {post.readingTime}
@@ -135,14 +141,17 @@ export function WritingPostPage() {
       </div>
 
       <Reveal y={28} className="mx-auto mt-10 max-w-[52rem]">
-        <LazyImage
-          src={post.cover}
-          alt=""
-          lqip={post.lqip}
-          aspect="16 / 8"
-          eager
-          className="rounded-[16px] border border-border shadow-[var(--shadow-lift)]"
-        />
+        {/* the arriving end of the PostCard shared-element cover morph */}
+        <div style={{ viewTransitionName: 'post-cover' }}>
+          <LazyImage
+            src={post.cover}
+            alt=""
+            lqip={post.lqip}
+            aspect="16 / 8"
+            eager
+            className="rounded-[16px] border border-border shadow-[var(--shadow-lift)]"
+          />
+        </div>
       </Reveal>
 
       <div className="mx-auto mt-4 max-w-[44rem]">
@@ -177,7 +186,7 @@ export function WritingPostPage() {
         {/* author card + follow loop — the highest-intent moment on the site
             deserves more than a bare byline */}
         <div className="mt-6 flex flex-col gap-5 rounded-[16px] border border-border bg-card/50 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/about" data-cursor-hover className="group flex items-center gap-4">
+          <Link to="/about" viewTransition data-cursor-hover className="group flex items-center gap-4">
             <img
               src="/headshot-sm.webp"
               alt=""
@@ -206,6 +215,7 @@ export function WritingPostPage() {
             {prev ? (
               <Link
                 to={`/writing/${prev.slug}`}
+                viewTransition
                 data-cursor-hover
                 className="group rounded-[16px] border border-border bg-card/50 p-5 transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-quart)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--shadow-soft)]"
               >
@@ -222,6 +232,7 @@ export function WritingPostPage() {
             {next ? (
               <Link
                 to={`/writing/${next.slug}`}
+                viewTransition
                 data-cursor-hover
                 className="group rounded-[16px] border border-border bg-card/50 p-5 text-right transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-quart)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--shadow-soft)]"
               >

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { posts, writingMeta, writingTopics, type Post, type WritingTopic } from '@/data/site'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { gsap } from '@/lib/gsap'
-import { withRevealSafety } from '@/lib/reveal'
+import { flushSync } from 'react-dom'
+import { Flip, gsap } from '@/lib/gsap'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { PostCard } from '@/components/site/PostCard'
@@ -60,12 +60,34 @@ function Pills<T extends string>({
   )
 }
 
+/** Filters persist in the URL (?kind=&topic=) via replaceState — shareable and
+ *  navigation-proof, without triggering a router navigation (which would
+ *  scroll to top through ScrollManager). */
+function filtersFromUrl(): { kind: KindFilter; topic: TopicFilter } {
+  if (typeof window === 'undefined') return { kind: 'All', topic: 'All' }
+  const q = new URLSearchParams(window.location.search)
+  const k = q.get('kind')
+  const t = q.get('topic')
+  return {
+    kind: k === 'note' || k === 'essay' ? k : 'All',
+    topic: t && (writingTopics as readonly string[]).includes(t) ? (t as TopicFilter) : 'All',
+  }
+}
+
+function writeFiltersToUrl(kind: KindFilter, topic: TopicFilter) {
+  const q = new URLSearchParams(window.location.search)
+  if (kind === 'All') q.delete('kind')
+  else q.set('kind', kind)
+  if (topic === 'All') q.delete('topic')
+  else q.set('topic', topic)
+  const qs = q.toString()
+  window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
+}
+
 export function WritingPage() {
   usePageMeta({ title: 'Writing', description: writingMeta.intro })
-  const [kind, setKind] = useState<KindFilter>('All')
-  const [topic, setTopic] = useState<TopicFilter>('All')
+  const [{ kind, topic }, setFilters] = useState(filtersFromUrl)
   const gridRef = useRef<HTMLDivElement>(null)
-  const firstRun = useRef(true)
   const reduced = useReducedMotion()
 
   const topicOptions: { label: string; value: TopicFilter }[] = [
@@ -76,38 +98,29 @@ export function WritingPage() {
   const matches = (p: Post) =>
     (kind === 'All' || p.kind === kind) && (topic === 'All' || p.topic === topic)
 
-  // Fade + stagger the matching cards in whenever a filter changes. React owns
-  // each card's display, so filtered-out cards never linger; GSAP only touches
-  // the cards that remain visible. Safe under reduced motion.
-  useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false
+  // FLIP the grid on filter change: surviving cards GLIDE to their new slots
+  // while only entering/leaving cards fade — the old approach blinked every
+  // visible card to opacity 0 and teleported the survivors. flushSync gives
+  // Flip the post-change layout to diff against. Reduced motion snaps.
+  const applyFilters = (next: { kind: KindFilter; topic: TopicFilter }) => {
+    writeFiltersToUrl(next.kind, next.topic)
+    const grid = gridRef.current
+    if (reduced || !grid) {
+      setFilters(next)
       return
     }
-    if (reduced) return
-    const grid = gridRef.current
-    if (!grid) return
-    const visible = Array.from(grid.querySelectorAll<HTMLElement>('[data-post]')).filter(
-      (el) => el.style.display !== 'none',
-    )
-    if (!visible.length) return
-    withRevealSafety(
-      gsap.fromTo(
-        visible,
-        { opacity: 0, y: 14, scale: 0.985 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.5,
-          ease: 'power3.out',
-          stagger: 0.05,
-          clearProps: 'transform',
-        },
-      ),
-      visible,
-    )
-  }, [kind, topic, reduced])
+    const cards = grid.querySelectorAll<HTMLElement>('[data-post]')
+    const state = Flip.getState(cards)
+    flushSync(() => setFilters(next))
+    Flip.from(state, {
+      duration: 0.45,
+      ease: 'power3.inOut',
+      absolute: true,
+      onEnter: (els) =>
+        gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.25 }),
+    })
+  }
 
   const visibleCount = posts.filter(matches).length
   const anyVisible = visibleCount > 0
@@ -122,14 +135,14 @@ export function WritingPage() {
             label="Type"
             options={kindFilters}
             active={kind}
-            onPick={setKind}
+            onPick={(v) => applyFilters({ kind: v, topic })}
             ariaLabel="Filter writing by type"
           />
           <Pills
             label="Topic"
             options={topicOptions}
             active={topic}
-            onPick={setTopic}
+            onPick={(v) => applyFilters({ kind, topic: v })}
             ariaLabel="Filter writing by topic"
           />
         </div>

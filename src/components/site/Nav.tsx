@@ -79,6 +79,7 @@ export function Nav() {
       <nav className="section flex h-[var(--nav-h,4.5rem)] items-center justify-between" aria-label="Primary">
         <Link
           to="/"
+          viewTransition
           onClick={onLogo}
           className="group flex items-center"
           aria-label={`${profile.name}, home`}
@@ -90,7 +91,7 @@ export function Nav() {
 
         <div className="hidden items-center gap-9 md:flex">
           {nav.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+            <NavLink key={item.to} to={item.to} viewTransition className={navLinkClass}>
               {item.label}
             </NavLink>
           ))}
@@ -137,6 +138,7 @@ export function Nav() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                viewTransition
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   cn(

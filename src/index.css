@@ -33,6 +33,36 @@
   line-gap-override: 0%;
 }
 
+/* Route changes and the theme toggle ride the View Transitions API where it
+   exists (Chromium/Safari; elsewhere navigation hard-cuts exactly as before).
+   Kept quiet: a 240ms fade with a 6px settle — the scroll snap and renderer
+   swaps land inside the transition, so they're never seen. */
+@media not (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) {
+    animation: vt-out 200ms var(--ease-quart) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 260ms var(--ease-quart) both;
+  }
+  ::view-transition-old(post-cover),
+  ::view-transition-new(post-cover) {
+    height: 100%;
+    object-fit: cover;
+    overflow: hidden;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

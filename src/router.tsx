@@ -26,6 +26,30 @@ async function loadOnce<T>(load: () => Promise<T>): Promise<T> {
   }
 }
 
+// Hoisted import thunks: the router lazies AND the idle prefetch share them,
+// so a prefetched chunk is already in the module cache when navigation asks.
+const pages = {
+  work: () => import('@/pages/WorkPage'),
+  writing: () => import('@/pages/WritingPage'),
+  post: () => import('@/pages/WritingPostPage'),
+  about: () => import('@/pages/AboutPage'),
+  notFound: () => import('@/pages/NotFound'),
+}
+
+/** Warm the four page chunks (a few KB gz each) once the main thread is idle
+ *  after first paint — navigation then feels instant even on slow networks.
+ *  Failures are ignored; loadOnce() covers the real navigation. */
+export function prefetchRoutes() {
+  const warm = () => {
+    Object.values(pages).forEach((load) => {
+      load().catch(() => {})
+    })
+  }
+  if (typeof window.requestIdleCallback === 'function')
+    window.requestIdleCallback(warm, { timeout: 4000 })
+  else window.setTimeout(warm, 2500)
+}
+
 // Home is eager — it's the landing and owns first paint (hero, background, the
 // neural sphere). The secondary pages use react-router's route-level `lazy`, so
 // each is its own chunk loaded on navigation; the router holds the transition
@@ -38,26 +62,24 @@ export const router = createBrowserRouter([
       { index: true, element: <Home /> },
       {
         path: 'work',
-        lazy: async () => ({ Component: (await loadOnce(() => import('@/pages/WorkPage'))).WorkPage }),
+        lazy: async () => ({ Component: (await loadOnce(pages.work)).WorkPage }),
       },
       {
         path: 'writing',
-        lazy: async () => ({ Component: (await loadOnce(() => import('@/pages/WritingPage'))).WritingPage }),
+        lazy: async () => ({ Component: (await loadOnce(pages.writing)).WritingPage }),
       },
       {
         path: 'writing/:slug',
-        lazy: async () => ({
-          Component: (await loadOnce(() => import('@/pages/WritingPostPage'))).WritingPostPage,
-        }),
+        lazy: async () => ({ Component: (await loadOnce(pages.post)).WritingPostPage }),
       },
       {
         path: 'about',
-        lazy: async () => ({ Component: (await loadOnce(() => import('@/pages/AboutPage'))).AboutPage }),
+        lazy: async () => ({ Component: (await loadOnce(pages.about)).AboutPage }),
       },
       {
         path: '*',
         handle: { hideContact: true },
-        lazy: async () => ({ Component: (await loadOnce(() => import('@/pages/NotFound'))).NotFound }),
+        lazy: async () => ({ Component: (await loadOnce(pages.notFound)).NotFound }),
       },
     ],
   },
