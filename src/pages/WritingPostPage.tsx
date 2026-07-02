@@ -1,11 +1,35 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { posts, profile, type Block } from '@/data/site'
+import { ArrowLeft } from 'lucide-react'
+import { heroSocials, posts, profile, type Block } from '@/data/site'
 import { formatDate } from '@/lib/format'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { Reveal } from '@/components/primitives/Reveal'
 import { LazyImage } from '@/components/primitives/LazyImage'
 import { Badge } from '@/components/ui/badge'
+
+/** "New essays land here first" — RSS + the two places his readers actually
+ *  follow. Shared by the post footer; WritingPage carries its own copy. */
+function FollowStrip() {
+  const follow = (label: string) => heroSocials.find((s) => s.label === label)?.href
+  const linkCls = 'text-primary transition-colors hover:text-primary/75'
+  return (
+    <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] leading-relaxed text-foreground/70">
+      New essays land here first
+      <span className="mx-2">·</span>
+      <a className={linkCls} href="/feed.xml">
+        RSS
+      </a>
+      <span className="mx-2">·</span>
+      <a className={linkCls} href={follow('Substack')} target="_blank" rel="noreferrer">
+        Substack
+      </a>
+      <span className="mx-2">·</span>
+      <a className={linkCls} href={follow('LinkedIn')} target="_blank" rel="noreferrer">
+        LinkedIn
+      </a>
+    </p>
+  )
+}
 
 function BlockView({ block, first }: { block: Block; first: boolean }) {
   if (block.kind === 'h2') {
@@ -73,7 +97,8 @@ export function WritingPostPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Badge className="bg-primary/12 text-primary">{post.topic}</Badge>
             <span className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-foreground/70">
-              {post.kind} · {formatDate(post.date)} · {post.readingTime}
+              {post.kind} · <time dateTime={post.date}>{formatDate(post.date)}</time> ·{' '}
+              {post.readingTime}
             </span>
           </div>
           <h1 className="mt-5 font-display text-[clamp(2.1rem,5vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
@@ -101,17 +126,28 @@ export function WritingPostPage() {
 
         <div className="rule mt-14" />
 
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <p className="font-mono text-xs text-foreground/70">
-            Written by {profile.name}
-          </p>
-          <Link
-            to="/writing"
-            className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-foreground/70 transition-colors hover:text-primary"
-          >
-            All writing
-            <ArrowRight className="size-3.5 transition-transform duration-300 ease-[var(--ease-quart)] group-hover:translate-x-1" />
+        {/* author card + follow loop — the highest-intent moment on the site
+            deserves more than a bare byline */}
+        <div className="mt-6 flex flex-col gap-5 rounded-[16px] border border-border bg-card/50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <Link to="/about" data-cursor-hover className="group flex items-center gap-4">
+            <img
+              src="/headshot-sm.webp"
+              alt=""
+              width={44}
+              height={44}
+              loading="lazy"
+              className="size-11 rounded-full border border-border object-cover"
+            />
+            <span>
+              <span className="block font-display text-base font-semibold tracking-[-0.01em] transition-colors group-hover:text-primary">
+                {profile.name}
+              </span>
+              <span className="mt-0.5 block font-mono text-[0.65rem] uppercase tracking-[0.14em] text-foreground/70">
+                Cognitive Neuroscientist at AWA
+              </span>
+            </span>
           </Link>
+          <FollowStrip />
         </div>
 
         {(prev || next) && (

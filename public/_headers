@@ -14,8 +14,20 @@
 /og/*
   Cache-Control: public, max-age=86400
 
+# Security headers — every route. These STAY at public launch.
+# The CSP pins the single inline theme script in index.html by hash; if that
+# script ever changes, scripts/prerender.ts fails the build until the hash
+# here is updated (fail-loud, same contract as the meta rewrites). When
+# analytics lands, add its origin to script-src and connect-src.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ImJbC/2nBL05zJ/sGDUDOJjE0P72UkDDn+ISo4OeKzo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
 # TEMP (2026-06-15) — keep the half-built site out of search while the content is
-# placeholder. At public launch remove ONLY this /* stanza (and the
-# <meta name="robots"> line in index.html). The cache rules above must remain.
+# placeholder. At public launch remove ONLY this trailing /* stanza (and the
+# marked TEMP block in index.html). The cache + security rules above must remain.
 /*
   X-Robots-Tag: noindex

@@ -160,6 +160,35 @@ export function WritingPage() {
             Nothing here yet under that filter. More writing is on the way.
           </p>
         ) : null}
+
+        {/* follow loop — the reader who scrolled the whole grid is the one
+            worth offering a way to come back */}
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
+          <p className="text-sm text-foreground/65">New essays land here first.</p>
+          <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-foreground/70">
+            <a className="text-primary transition-colors hover:text-primary/75" href="/feed.xml">
+              RSS
+            </a>
+            <span className="mx-2">·</span>
+            <a
+              className="text-primary transition-colors hover:text-primary/75"
+              href="https://substack.com/@nathankrishgupta"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Substack
+            </a>
+            <span className="mx-2">·</span>
+            <a
+              className="text-primary transition-colors hover:text-primary/75"
+              href="https://www.linkedin.com/in/nathan-gupta-9136b5169/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              LinkedIn
+            </a>
+          </p>
+        </div>
       </div>
     </>
   )

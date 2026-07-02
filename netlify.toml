@@ -6,8 +6,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# SPA fallback: serve index.html for any path (the app is a single page).
+# Every real route ships as a physical prerendered file (scripts/prerender.ts),
+# so anything that falls through to this rule is an unknown URL: serve the
+# prerendered 404 shell (the SPA boots and renders NotFound) with a REAL 404
+# status — no more cheerful 200s for junk paths, and a missing /assets/* chunk
+# after a deploy fails fast instead of returning HTML-as-JS.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
-  status = 200
+  to = "/404.html"
+  status = 404

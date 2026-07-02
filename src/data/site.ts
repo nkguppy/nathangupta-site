@@ -180,6 +180,7 @@ export const caseStudies: readonly CaseStudy[] = [
   {
     slug: 'cognitive-performance-index',
     name: 'Cognitive Performance Index',
+    href: 'https://www.advanced-workplace.com/cognitive-performance-index/',
     kind: 'Product',
     period: '2023 — present',
     summary:
@@ -252,6 +253,7 @@ export const caseStudies: readonly CaseStudy[] = [
   {
     slug: 'brains-at-work-summit',
     name: 'Brains at Work Summit',
+    href: 'https://www.advanced-workplace.com/brains-at-work-summit/',
     kind: 'Talk',
     period: 'London',
     summary:
@@ -330,7 +332,10 @@ export const writingMeta = {
     'Short field notes and longer essays on how attention, focus and judgement hold up under modern conditions — written for a curious reader, not a methods section.',
 } as const
 
-export const posts: readonly Post[] = [
+// Post sources — readingTime is deliberately absent here: it is DERIVED from
+// the real word count below, so the label can never drift from (or flatter)
+// the piece.
+const postSources: readonly Omit<Post, 'readingTime'>[] = [
   {
     slug: 'focus-is-not-a-character-trait',
     title: 'Focus is not a character trait',
@@ -338,7 +343,6 @@ export const posts: readonly Post[] = [
     kind: 'essay',
     topic: 'Flow',
     date: '2026-05-28',
-    readingTime: '8 min',
     cover: '/covers/essay-silence.svg',
     lqip: 'linear-gradient(135deg, oklch(0.7 0.1 277), oklch(0.42 0.13 275))',
     featured: true,
@@ -358,7 +362,6 @@ export const posts: readonly Post[] = [
     kind: 'essay',
     topic: 'Attention',
     date: '2026-04-15',
-    readingTime: '7 min',
     cover: '/covers/essay-multitask.svg',
     lqip: 'linear-gradient(135deg, oklch(0.72 0.09 245), oklch(0.45 0.13 250))',
     body: [
@@ -376,7 +379,6 @@ export const posts: readonly Post[] = [
     kind: 'note',
     topic: 'AI & the mind',
     date: '2026-03-22',
-    readingTime: '4 min',
     cover: '/covers/essay-economy.svg',
     lqip: 'linear-gradient(135deg, oklch(0.76 0.07 200), oklch(0.46 0.09 208))',
     body: [
@@ -393,7 +395,6 @@ export const posts: readonly Post[] = [
     kind: 'essay',
     topic: 'The workplace',
     date: '2026-02-10',
-    readingTime: '9 min',
     cover: '/covers/essay-scan.svg',
     lqip: 'linear-gradient(135deg, oklch(0.76 0.07 215), oklch(0.46 0.1 228))',
     body: [
@@ -412,7 +413,6 @@ export const posts: readonly Post[] = [
     kind: 'note',
     topic: 'Flow',
     date: '2026-01-18',
-    readingTime: '5 min',
     cover: '/covers/essay-memory.svg',
     lqip: 'linear-gradient(135deg, oklch(0.68 0.1 305), oklch(0.42 0.14 298))',
     body: [
@@ -428,7 +428,6 @@ export const posts: readonly Post[] = [
     kind: 'essay',
     topic: 'Decision-making',
     date: '2025-12-05',
-    readingTime: '6 min',
     cover: '/covers/essay-certainty.svg',
     lqip: 'linear-gradient(135deg, oklch(0.72 0.09 282), oklch(0.46 0.13 280))',
     body: [
@@ -440,6 +439,17 @@ export const posts: readonly Post[] = [
   },
 ]
 
+/** Word count of a piece as rendered (dek + body blocks). */
+export function postWordCount(p: { dek: string; body: readonly Block[] }): number {
+  return [p.dek, ...p.body.map((b) => b.text)].join(' ').trim().split(/\s+/).length
+}
+
+// ~220 wpm — a standard adult prose rate; floor of 1 min.
+export const posts: readonly Post[] = postSources.map((p) => ({
+  ...p,
+  readingTime: `${Math.max(1, Math.round(postWordCount(p) / 220))} min`,
+}))
+
 /* ─────────────────────────────── About ────────────────────────────── */
 
 export const about = {
@@ -448,7 +458,7 @@ export const about = {
   paragraphs: [
     'I spent the first part of my career in psychology and neuroscience — a first-class degree in cognitive psychology, then a master’s in cognition and neuroscience, then research posts spanning health and wellbeing, digital addiction, the overlap between AI and the way real neural networks learn, and the conditions for flow and individual performance. About a decade in the science of the mind, all told.',
     'Then a question started to nag. We spend a third of our lives, often more, at work, and most of that work is now done inside cognitively demanding environments that nobody designed with a brain in mind. The science I cared about was sitting in journals while the place it could help most was running on guesswork. So I moved it.',
-    'For the last few years I have been at AWA doing exactly that: building the tools, programmes and research that bring brain science into the working day. My work runs across three layers — the individual, the team and its culture, and the workplace itself — and one interest sits underneath all of it. I care about performance, but even more about the experience of work: people who are motivated, well, and able to do their sharpest thinking.',
+    'For the last few years I have been at AWA (Advanced Workplace Associates) doing exactly that: building the tools, programmes and research that bring brain science into the working day. My work runs across three layers — the individual, the team and its culture, and the workplace itself — and one interest sits underneath all of it. I care about performance, but even more about the experience of work: people who are motivated, well, and able to do their sharpest thinking.',
     'I also write and speak, because I think the science is too useful to leave where only specialists can reach it. Most of what I publish is an attempt to take something true about the mind and make it useful out loud.',
   ],
   facts: [

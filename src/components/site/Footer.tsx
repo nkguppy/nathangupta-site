@@ -15,9 +15,17 @@ export function Footer() {
           <div className="max-w-sm">
             <p className="font-display text-xl font-semibold tracking-[-0.01em]">{profile.name}</p>
             <p className="mt-3 text-sm leading-relaxed text-foreground/65">
-              Cognitive Neuroscientist at AWA, bringing the science of the brain to how
-              people and organisations perform — and writing about the mind for people outside
-              the lab.
+              Cognitive Neuroscientist at{' '}
+              <a
+                href="https://www.advanced-workplace.com"
+                target="_blank"
+                rel="noreferrer"
+                className="ulink text-foreground/80"
+              >
+                AWA
+              </a>
+              , bringing the science of the brain to how people and organisations perform — and
+              writing about the mind for people outside the lab.
             </p>
             <SocialRow className="mt-6" />
           </div>
@@ -30,6 +38,9 @@ export function Footer() {
             ))}
             <a href={`mailto:${profile.email}`} className="ulink w-fit text-foreground/75">
               Email
+            </a>
+            <a href="/feed.xml" className="ulink w-fit text-foreground/75">
+              RSS
             </a>
           </nav>
         </div>
