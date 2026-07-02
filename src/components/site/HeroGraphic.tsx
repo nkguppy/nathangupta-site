@@ -57,18 +57,14 @@ export function HeroGraphic({ className }: { className?: string }) {
     [],
   )
   const canWebGL = useMemo(() => hasWebGL2(), [])
-  // Neuron/synapse overlay on the 3D brain. PRODUCTION default is now the
-  // 'cursor' reach effect on fine pointers (2026-07-02 polish push: the
-  // built-and-shelved interactivity was the site's biggest dormant asset) —
-  // touch devices get 'none' (no cursor to reach for). DEV keeps ?fx= for
-  // live comparison, including ?fx=none.
+  // Neuron/synapse overlay on the 3D brain. PRODUCTION = 'none': Nathan judged
+  // the cursor-reach connection unpremium (2026-07-02), so the brain stays a
+  // clean glowing surface. DEV keeps ?fx=cursor|ambient|entrance for live
+  // comparison only — it never ships on.
   const fx = useMemo<NeuronFx>(() => {
-    if (typeof window === 'undefined') return 'none'
-    if (import.meta.env.DEV) {
-      const v = new URLSearchParams(window.location.search).get('fx')
-      if (v === 'cursor' || v === 'ambient' || v === 'entrance' || v === 'none') return v
-    }
-    return window.matchMedia('(pointer: fine)').matches ? 'cursor' : 'none'
+    if (!import.meta.env.DEV || typeof window === 'undefined') return 'none'
+    const v = new URLSearchParams(window.location.search).get('fx')
+    return v === 'cursor' || v === 'ambient' || v === 'entrance' ? v : 'none'
   }, [])
   // DEV-only exploration: ?palette=iris|amethyst|abyss|cyan recolours the brain so the
   // harsh-white-vs-integrated trade-off can be compared live. Production = default.
