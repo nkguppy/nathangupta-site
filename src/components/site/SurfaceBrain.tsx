@@ -196,9 +196,24 @@ export default function SurfaceBrain({ reduced = false, fx = 'none', palette = D
     canvas.addEventListener('webglcontextlost', onLost)
 
     // --- render loop ------------------------------------------------------------
+    // Scroll-coupled life: the brain quickens (a touch more spin, a touch more
+    // glow) while the page is moving — the same velocity→intensity pattern
+    // Background.tsx uses. Smoothed and tightly clamped: a pulse, not a rev.
     const clock = new THREE.Clock()
+    let lastScrollY = window.scrollY
+    let scrollV = 0
     const renderFrame = (t: number) => {
-      if (!reduced) brainGroup.rotation.y += t * SPIN
+      if (!reduced) {
+        const y = window.scrollY
+        if (t > 0) {
+          const v = Math.abs(y - lastScrollY) / t // px/s
+          scrollV += (Math.min(v, 4000) - scrollV) * Math.min(1, t * 6)
+        }
+        lastScrollY = y
+        const k = Math.min(1, scrollV / 2600)
+        brainGroup.rotation.y += t * SPIN * (1 + 1.6 * k)
+        bloom.strength = BLOOM_STRENGTH + 0.1 * k
+      }
       if (neurons) neurons.update(t, fx === 'cursor' ? cursorNDC : null)
       composer.render()
       if (first && brain) { first = false; readyRef.current?.() }

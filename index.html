@@ -109,6 +109,25 @@
           metas[i].setAttribute('content', META[saved])
           metas[i].removeAttribute('media')
         }
+        // Warm the brain mesh at t≈0 on the exact audience that will render it
+        // (desktop + dark + motion + WebGL2). The fetch lands in HTTP cache
+        // (immutable, hashed filename), so SurfaceBrain's own fetch — three
+        // hops later — is instant instead of last. Phones never pay for it.
+        // NOTE: this script is CSP-hash-pinned in public/_headers; prerender
+        // fail-louds if the two drift. The mesh filename must match
+        // brainMeta.ts (prerender asserts the file exists in dist).
+        try {
+          if (
+            saved === 'dark' &&
+            window.matchMedia('(min-width: 1024px)').matches &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            document.createElement('canvas').getContext('webgl2')
+          ) {
+            fetch('/brain_lo.d526d8f8.bin', { priority: 'low' })
+          }
+        } catch (e) {
+          /* no warm-up — SurfaceBrain fetches as before */
+        }
       })()
     </script>
   </head>

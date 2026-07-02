@@ -27,7 +27,7 @@
  * NODE_VERSION=22 both qualify.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { about, parseSpans, posts, postWordCount, seo, workMeta, writingMeta, caseStudies } from '../src/data/site.ts'
@@ -172,7 +172,7 @@ const routes: Route[] = [
 
 /* ───────────────────────── transforms ───────────────────────── */
 
-const template = readFileSync(join(dist, 'index.html'), 'utf8')
+let template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 // Idempotency guard (fail-loud, like every rewrite): running prerender over an
 // already-prerendered dist would stamp a second, homepage canonical onto every
@@ -198,6 +198,31 @@ if (
     throw new Error(
       `prerender: CSP hash mismatch — the inline theme script changed. Update script-src in public/_headers to 'sha256-${hash}'.`,
     )
+  // ...and the mesh path the warm-up fetches must be a real shipped file
+  const mesh = inline[1].match(/fetch\('(\/brain_lo\.[a-z0-9]+\.bin)'/)
+  if (mesh && !existsSync(join(dist, mesh[1].slice(1))))
+    throw new Error(`prerender: theme-script mesh warm-up points at ${mesh[1]} which is not in dist/ — sync it with brainMeta.ts`)
+}
+
+// Critical font preloads — the LCP headline must never visibly paint in the
+// fallback. Hashed filenames are discovered from dist/assets at build time so
+// the links can never go stale.
+{
+  const assets = readdirSync(join(dist, 'assets'))
+  const crit = ['fraunces-latin-opsz-normal', 'hanken-grotesk-latin-wght-normal'].map((stem) => {
+    const f = assets.find((a) => a.startsWith(stem) && a.endsWith('.woff2'))
+    if (!f) throw new Error(`prerender: expected critical font ${stem}*.woff2 in dist/assets`)
+    return f
+  })
+  const preloads = crit
+    .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
+    .join('\n    ')
+  template = replaceOne(
+    template,
+    /<link rel="alternate" type="application\/rss\+xml"[^>]*\/>/,
+    (m) => `${m}\n    ${preloads}`,
+    'font preload insert',
+  )
 }
 
 function renderRoute(route: Route): string {

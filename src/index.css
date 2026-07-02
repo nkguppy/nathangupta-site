@@ -11,12 +11,34 @@
 @import '@fontsource-variable/hanken-grotesk/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 
+/* Metric-compatible fallbacks — kill the Georgia→Fraunces reflow on the LCP
+   headline. Values are MEASURED from the shipped woff2s against the local
+   fallback (fontkit, 2026-07-02): Fraunces/Georgia width ratio 1.1672,
+   Hanken/Arial 1.0120; ascent/descent scaled by the same size-adjust. If the
+   font files ever change, re-measure — don't eyeball. */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  size-adjust: 116.72%;
+  ascent-override: 83.79%;
+  descent-override: 21.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Hanken Fallback';
+  src: local('Arial');
+  size-adjust: 101.2%;
+  ascent-override: 98.81%;
+  descent-override: 29.94%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   /* Type */
-  --font-display: 'Fraunces Variable', 'Spectral', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Hanken Grotesk Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
   --font-heading: var(--font-display);
 
