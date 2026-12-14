@@ -1,0 +1,4 @@
+# The page is kept out of search by its noindex tag, not by this file.
+# Everything stays readable so link previews work.
+User-agent: *
+Allow: /
