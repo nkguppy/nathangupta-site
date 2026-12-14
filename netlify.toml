@@ -1,17 +1,12 @@
-# Netlify build config for nathangupta.com (Vite static SPA).
+# Netlify build config for nathangupta.com.
+#
+# HOLDING PAGE (2026-12-14): the live site is the static "Coming soon" page in
+# holding/. Nothing in src/ is built or published, so pushing to main cannot put
+# site work in front of visitors. At launch: set command and publish back to the
+# real build, and restore the 404 redirect from tag `site-before-holding`.
 [build]
-  command = "npm run build"
-  publish = "dist"
+  command = "echo 'holding page: nothing to build'"
+  publish = "holding"
 
 [build.environment]
   NODE_VERSION = "22"
-
-# Every real route ships as a physical prerendered file (scripts/prerender.ts),
-# so anything that falls through to this rule is an unknown URL: serve the
-# prerendered 404 shell (the SPA boots and renders NotFound) with a REAL 404
-# status — no more cheerful 200s for junk paths, and a missing /assets/* chunk
-# after a deploy fails fast instead of returning HTML-as-JS.
-[[redirects]]
-  from = "/*"
-  to = "/404.html"
-  status = 404
