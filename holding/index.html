@@ -24,28 +24,33 @@
 @font-face{font-family:Manrope;src:url(/manrope-name.woff2) format("woff2");font-weight:200 800;font-display:block}
 *{box-sizing:border-box;margin:0}
 html{background:#FAFBFC}
-body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;color:#1E5481;overflow-x:hidden;
+body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;color:#1E5481;overflow-x:hidden;
  background:radial-gradient(75% 85% at 12% 18%,#D9E9F8 0,transparent 100%),radial-gradient(65% 80% at 94% 92%,#E6E3F8 0,transparent 100%),#FAFBFC;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .name{padding-top:clamp(36px,6vh,64px);text-align:center;font:600 clamp(24px,2.1vw,44px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.035em;
  animation:name .9s cubic-bezier(.2,.7,.2,1) both}
 .name i{display:inline-block;width:.3em;height:.3em;margin-left:.15em;border-radius:50%;background:currentColor}
 /* --u is the size of one drawing unit, so both words always share one scale */
-h1{--u:min(.0268vw,.085vh,.6px);align-self:center;justify-self:center;display:flex;margin-bottom:clamp(60px,10vh,110px)}
+h1{--u:min(.0268vw,.085vh,.6px);align-self:center;justify-self:center;display:flex;margin-bottom:clamp(0px,2vh,24px)}
 svg{display:block;height:calc(var(--u)*660);overflow:visible;fill:none;stroke:#1E5481;stroke-width:50;stroke-linecap:round;stroke-linejoin:round}
 .coming{width:calc(var(--u)*1650)}
 .soon{width:calc(var(--u)*1070);margin-left:calc(var(--u)*70)}
 g path{stroke-dasharray:1 2;animation:write var(--d) cubic-bezier(.4,.2,.6,.85) var(--t) both,dry 1.3s ease-out var(--t) both}
 .dot{fill:#1E5481;stroke:none;transform-box:fill-box;transform-origin:center;animation:dot .42s cubic-bezier(.2,.7,.2,1) var(--t) both}
+.links{display:flex;justify-content:center;gap:clamp(20px,2.4vw,36px);padding-bottom:clamp(14px,4.5vh,44px);font:500 clamp(16px,1.15vw,20px)/1.4 Manrope,system-ui,sans-serif;letter-spacing:-.015em;
+ animation:name .9s cubic-bezier(.2,.7,.2,1) 4.07s both}
+.links a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em;text-decoration-color:#1E548166;transition:text-decoration-color .2s}
+.links a:hover{text-decoration-color:currentColor}
+.links a:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
 @keyframes write{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @keyframes dry{from{stroke:#4B93D1}to{stroke:#1E5481}}
 @keyframes dot{from{transform:scale(0)}to{transform:none}}
 @keyframes name{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (max-width:700px) and (orientation:portrait){
- h1{--u:min(.047vw,.075vh);flex-direction:column;margin-bottom:8vh}
+ h1{--u:min(.047vw,.075vh);flex-direction:column;margin-bottom:0}
  .soon{margin:calc(var(--u)*-70) 0 0 calc(var(--u)*430)}
 }
-@media (prefers-reduced-motion:reduce){.name,g path,.dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.name,.links,g path,.dot{animation:none}}
 </style>
 </head>
 <body>
@@ -75,5 +80,9 @@ g path{stroke-dasharray:1 2;animation:write var(--d) cubic-bezier(.4,.2,.6,.85) 
 <path pathLength="1" style="--t:3.73s;--d:0.21s" d="M2643 621.0C2646 614.1 2648.8 607.1 2651.9 600.3C2655 593.5 2657.3 585.9 2661.6 580.0C2665.9 574.1 2672.2 569.7 2677.9 564.9C2683.6 560.1 2690.3 556.3 2695.7 551.2C2701.1 546.1 2705.4 539.8 2710.4 534.3C2715.5 528.7 2720.5 523.1 2726.2 518.2C2731.8 513.2 2737.7 508.4 2744.2 504.8C2750.7 501.2 2757.8 497.9 2765 496.3C2772.1 494.7 2780.9 493 2787.2 495.2C2793.6 497.4 2800.4 503.4 2803.3 509.5C2806.2 515.6 2805.2 524.4 2804.6 531.8C2804.1 539.2 2801.9 546.6 2799.9 553.8C2798 561 2795.4 568.1 2793 575.2C2790.6 582.3 2788.1 589.4 2785.6 596.5C2783.2 603.6 2780.5 610.6 2778.3 617.7C2776.1 624.9 2773.3 632.2 2772.5 639.5C2771.8 646.8 2770.4 656.5 2773.7 661.6C2777.1 666.7 2786.2 670.2 2792.7 670.0C2799.3 669.9 2806.7 664.7 2813 660.7C2819.2 656.7 2824.3 650.9 2830 646.0"/>
 </g></svg>
 </h1>
+<nav class="links" aria-label="Contact">
+<a href="mailto:hello@nathangupta.com">hello@nathangupta.com</a>
+<a href="https://www.linkedin.com/in/nathan-gupta-9136b5169/" rel="me noopener">LinkedIn</a>
+</nav>
 </body>
 </html>
